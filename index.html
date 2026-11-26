@@ -110,6 +110,19 @@ label.b.lab:focus-within{outline:4px solid var(--sun)}
 .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9fbf,var(--pink));transition:width .5s}
 .food.tip{animation:pulse .4s ease-in-out 6 alternate}
 .flyF{position:fixed;font-size:34px;z-index:10;pointer-events:none;translate:-50% -50%;transition:transform .55s cubic-bezier(.3,-.3,.6,1)}
+.home{align-items:center;text-align:center;padding-top:clamp(20px,6vh,60px)}
+.hT{font-size:clamp(40px,12vw,60px)}.hSub{margin:0;font-weight:700;font-size:20px}
+.parade{font-size:clamp(28px,8vw,40px);letter-spacing:4px;filter:drop-shadow(0 4px 0 #0002)}
+.slots{display:grid;gap:12px;width:100%}
+.slot{background:var(--card);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 0 #0002;text-align:start}
+.slot .av{font-size:40px;width:60px;height:60px;display:grid;place-items:center;background:var(--soft);border-radius:16px;flex:none}
+.slot .info{flex:1}.slot b{font-size:22px;display:block;line-height:1.1}.slot small{font-size:15px;opacity:.8}
+.slot .del{min-height:44px;padding:4px 12px;font-size:20px}
+.mcol{display:grid;gap:10px;margin-top:10px}
+.lbl{display:block;font-weight:700;margin-bottom:4px}
+#nameIn,#codeTx{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--soft);background:var(--soft);color:var(--ink)}
+#codeTx{font-size:13px;font-family:ui-monospace,monospace;word-break:break-all;resize:vertical}
+#homeOv{background:var(--bg);display:none;padding:0;place-items:stretch;overflow:auto}#homeOv.show{display:block}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#333;color:#fff;padding:8px 16px;border-radius:14px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
 .toast.show{opacity:1}
 .fx{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:8;animation:fall 1.8s ease-in forwards}
@@ -129,6 +142,7 @@ label.b.lab:focus-within{outline:4px solid var(--sun)}
   <button class="b" id="hintB">💡 Tips</button>
   <button class="b" id="resetB">↻ Börja om</button>
   <button class="b main" id="yardB">🏡 Djurgården</button>
+  <button class="b" id="menuB">☰ Meny</button>
  </div>
 </main>
 
@@ -141,15 +155,38 @@ label.b.lab:focus-within{outline:4px solid var(--sun)}
 </div></div>
 
 <div class="ov" id="loseOv"><div class="box">
- <h2>Oj då, Ella!</h2><p>Hjärtana tog slut, men djuren väntar på dig. Försök igen!</p>
+ <h2 id="loseT">Oj då!</h2><p>Hjärtana tog slut, men djuren väntar på dig. Försök igen!</p>
  <button class="b main" id="retryB">Försök igen</button>
 </div></div>
 
 <div class="ov" id="yardOv"><div class="yWrap">
- <div class="yTop"><h2>Ellas djurgård</h2><div class="stat"><span class="pill gold" id="wallet2">★ 0</span><button class="b main" id="backB">Spela →</button></div></div>
+ <div class="yTop"><h2 id="yardT">Djurgården</h2><div class="stat"><span class="pill gold" id="wallet2">★ 0</span><button class="b main" id="backB">Spela →</button></div></div>
  <div class="yard" id="yard" aria-label="Djurgården – dra djuren för att flytta dem"></div>
  <div class="panel" id="panel"></div>
  <div class="panel"><b id="colCount"></b><div class="grid" id="colGrid"></div></div>
+</div></div>
+<div class="ov" id="homeOv"><div class="yWrap home">
+ <h1 class="hT">Ut ur hagen!</h1>
+ <div class="parade" aria-hidden="true">🐰🐱🐶🐼🦊🐷🐨🦄</div>
+ <p class="hSub">Välj vem som ska spela</p>
+ <div id="slots" class="slots"></div>
+ <button class="b" id="importB">🔑 Ladda in sparkod</button>
+</div></div>
+<div class="ov" id="menuOv"><div class="box">
+ <h2>Meny</h2>
+ <div class="mcol">
+  <button class="b main" id="saveB">💾 Spara spelet</button>
+  <button class="b" id="codeB">🔑 Visa sparkod</button>
+  <button class="b" id="homeB">🏠 Byt spelare</button>
+  <button class="b" id="newB">↻ Nytt spel</button>
+  <button class="b" id="mCloseB">Stäng</button>
+ </div>
+</div></div>
+<div class="ov" id="askOv"><div class="box">
+ <h2 id="askT"></h2><p id="askP"></p>
+ <div id="askIn"><label for="nameIn" class="lbl">Vad heter du?</label><input id="nameIn" maxlength="16" autocomplete="off" placeholder="Namn"></div>
+ <textarea id="codeTx" rows="4" hidden></textarea>
+ <p class="btns"><button class="b" id="askNo">Avbryt</button><button class="b main" id="askYes">OK</button></p>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -176,7 +213,7 @@ const PETS=[
 ["🐧","Pingvin","Pingviner kan inte flyga, men de är supersnabba simmare.","Kraa!","G4 A4 G4",.12,.6,"Fisk"],
 ["🦉","Uggla","Ugglor kan vrida huvudet nästan tre fjärdedels varv.","Ho hoo!","A4 E4",.3,1,"Larv"],
 ["🐢","Sköldpadda","Vissa sköldpaddor kan bli över 100 år gamla.","Mums!","D4 E4",.3,1,"Sallad"],
-["🦄","Enhörning","Enhörningar finns bara i sagor – men i Ellas djurgård bor en!","Pling!","C5 E5 G5 C6 E6",.09,1.2,"Regnbågsgodis"],
+["🦄","Enhörning","Enhörningar finns bara i sagor – men i §s djurgård bor en!","Pling!","C5 E5 G5 C6 E6",.09,1.2,"Regnbågsgodis"],
 ["🐭","Mus","Möss kan både klättra, hoppa och simma.","Pip!","C6 D6",.07,.35,"Ost"],
 ["🐿️","Ekorre","Ekorren gömmer nötter och glömmer några – då kan nya träd växa upp.","Tjick tjick!","D6 C6 A5",.07,.35,"Nötter"],
 ["🦌","Rådjur","Rådjursungar har vita prickar som hjälper dem att gömma sig.","Bäff!","A4 D5",.15,.7,"Löv"],
@@ -193,7 +230,7 @@ const PETS=[
 ["🦛","Flodhäst","Flodhästar kan hålla andan under vatten i ungefär fem minuter.","Blubb!","D4 C4",.25,1,"Hö"],
 ["🐊","Krokodil","Krokodiler har funnits sedan dinosauriernas tid.","Snapp!","G3 D4",.15,.7,"Fisk"],
 ["🦩","Flamingo","Flamingor blir rosa av räkorna de äter.","Honk!","A5 E5",.14,.6,"Räkor"],
-["🦜","Papegoja","Papegojor kan lära sig härma ord.","Hej Ella!","C6 A5 G5 A5",.08,.5,"Frön"],
+["🦜","Papegoja","Papegojor kan lära sig härma ord.","Hej §!","C6 A5 G5 A5",.08,.5,"Frön"],
 ["🐬","Delfin","Delfiner har egna namn – en speciell vissling för varje delfin.","Klick klick!","G5 C6 E6",.08,.5,"Fisk"],
 ["🐳","Val","Blåvalen är det största djuret som någonsin har levt.","Hoooo!","C4 G4 E4",.35,1.6,"Räkor"],
 ["🐙","Bläckfisk","Bläckfiskar har tre hjärtan.","Blopp!","E4 G4 A4",.12,.6,"Räkor"],
@@ -226,11 +263,19 @@ const ACC=[["🎀","Rosett",2,"hat"],["🌸","Blomma",2,"hat"],["🧢","Keps",3,
 const DIRS={u:[0,-1,0],r:[1,0,90],d:[0,1,180],l:[-1,0,270]};
 const $=id=>document.getElementById(id);
 const board=$("board");
-let save={level:1,best:{},stars:null,owned:[],wear:{},pos:{},fed:{}};
-try{const s=JSON.parse(localStorage.getItem("utUrHagen")||"null");if(s&&s.level)save=Object.assign(save,s)}catch(e){}
-if(!save.fed)save.fed={};
-if(save.stars==null)save.stars=Object.keys(save.best).filter(k=>/^\d+$/.test(k)).reduce((t,k)=>t+save.best[k],0);
-const store=()=>{try{localStorage.setItem("utUrHagen",JSON.stringify(save))}catch(e){}};
+const BLANK=n=>({name:n||"Ella",level:1,best:{},stars:0,owned:[],wear:{},pos:{},fed:{},played:0});
+function norm(x){x=Object.assign(BLANK(x&&x.name),x||{});
+ if(x.stars==null)x.stars=Object.keys(x.best).filter(k=>/^\d+$/.test(k)).reduce((t,k)=>t+x.best[k],0);return x}
+let book={active:-1,slots:[null,null,null]};
+try{const b=JSON.parse(localStorage.getItem("utUrHagenBok")||"null");if(b&&Array.isArray(b.slots))book=b;
+ else{const old=JSON.parse(localStorage.getItem("utUrHagen")||"null");if(old&&old.level)book.slots[0]=norm(Object.assign({name:"Ella"},old))}}catch(e){}
+book.slots=book.slots.map(x=>x?norm(x):null);
+let save=BLANK();
+const NM=()=>save.name||"Ella";
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const NAMED=t=>String(t).replace(/§/g,NM());
+const persist=()=>{try{localStorage.setItem("utUrHagenBok",JSON.stringify(book))}catch(e){}};
+const store=()=>{if(book.active<0)return;save.played=Date.now();book.slots[book.active]=save;persist()};
 const have=(lv=save.level)=>{let n=3;for(let L=1;L<lv;L++)if(gives(L))n++;return Math.min(PETS.length,n)};
 const nextIn=()=>{if(have()>=PETS.length)return 0;let k=save.level;while(!gives(k))k++;return k-save.level+1};
 const accOf=i=>ACC.find(a=>a[0]===save.wear[i]);
@@ -267,7 +312,8 @@ function start(){
  const L=save.level;animals=generate(L);hearts=3;done=false;
  $("lvl").textContent="Nivå "+L;drawHearts();drawWallet();
  $("help").style.display=L<=2||L===4?"":"none";
- if(L===4)$("help").textContent="Nytt, Ella: stenar! Ingen kan springa igenom en sten, så leta efter en annan väg.";
+ if(L<=2)$("help").textContent=`Hej ${NM()}! Tryck på ett djur så springer det åt hållet pilen visar. Är vägen fri kommer det ut ur hagen!`;
+ if(L===4)$("help").textContent=`Nytt, ${NM()}: stenar! Ingen kan springa igenom en sten, så leta efter en annan väg.`;
  board.innerHTML="";board.style.setProperty("--c",board.clientWidth/N+"px");
  for(const k of rocks)piece(k.x,k.y,`<div class="tile" aria-hidden="true"><span class="face">🪨</span></div>`,"rock");
  for(const a of animals){
@@ -294,7 +340,7 @@ function tap(a){
   setTimeout(()=>{el.style.transform="";el.classList.add("bump");sound("bump")},320);
   setTimeout(()=>{el.classList.remove("bump");a.moving=false},700);
   hearts--;drawHearts();
-  if(hearts<=0){done=true;setTimeout(()=>$("loseOv").classList.add("show"),800)}
+  if(hearts<=0){done=true;setTimeout(()=>{$("loseT").textContent=`Oj då, ${NM()}!`;$("loseOv").classList.add("show")},800)}
  }
 }
 
@@ -302,11 +348,11 @@ function win(){
  const L=save.level,st=hearts,prev=save.best[L]||0,g=Math.max(0,st-prev);
  save.best[L]=Math.max(prev,st);save.stars+=g;
  $("stars").textContent="★".repeat(st)+"☆".repeat(3-st);
- $("winT").textContent=["","Du klarade det, Ella!","Snyggt, Ella!","Perfekt, Ella!"][st];
+ $("winT").textContent=["",`Du klarade det, ${NM()}!`,`Snyggt, ${NM()}!`,`Perfekt, ${NM()}!`][st];
  $("gain").textContent=g?`+${g} ★ att handla för i djurgården`:"";
  const before=have();save.level=L+1;const idx=before;
  if(have()>before){
-  $("petWrap").style.display="";$("newPet").textContent=PETS[idx][0];$("newName").textContent=PETS[idx][1];$("newFact").textContent="Visste du? "+PETS[idx][2]}
+  $("petWrap").style.display="";$("newPet").textContent=PETS[idx][0];$("newName").textContent=PETS[idx][1];$("newFact").textContent="Visste du? "+NAMED(PETS[idx][2])}
  else{$("petWrap").style.display="none";const k=nextIn();if(k)$("gain").textContent+=(g?" · ":"")+`Nästa nya djur om ${k} ${k===1?"nivå":"nivåer"}!`}
  store();drawWallet();
  confetti();sound("win");$("winOv").classList.add("show")}
@@ -318,7 +364,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)ret
 
 /* ---------- Djurgården ---------- */
 const yard=$("yard");let sel=0;
-function openYard(){$("yardOv").classList.add("show");drawYard();drawPanel();drawCol()}
+function openYard(){const n=NM();$("yardT").textContent=(/s$/i.test(n)?n:n+"s")+" djurgård";$("yardOv").classList.add("show");drawYard();drawPanel();drawCol()}
 function drawYard(){
  const n=have(),r=rng(99);yard.style.setProperty("--ps",n>40?"42px":n>24?"52px":"64px");yard.style.setProperty("--pf",n>40?"28px":n>24?"36px":"44px");
  yard.innerHTML=["🌼","🌷","🌳","🌻","🍄","🌼"].map((d,i)=>`<span class="deco" style="left:${[6,82,88,4,50,30][i]}%;top:${[80,12,70,8,88,20][i]}%">${d}</span>`).join("");
@@ -356,7 +402,7 @@ function feed(k,btn){const i=sel,name=PETS[i][1];
    toast(`${name} vill hellre ha något annat. Titta vad som blinkar!`);return}
   if(f>=95){bubble("Jag är mätt!",el);play("G5 E5",.15,.6,.15);return}
   save.fed[i]={f:Math.min(100,f+50),t:Date.now()};
-  if(f<50){save.stars++;toast(`+1 ★ för att du tog hand om ${name}, Ella!`)}
+  if(f<50){save.stars++;toast(`+1 ★ för att du tog hand om ${name}, ${NM()}!`)}
   store();drawWallet();drawYard();drawPanel();const e2=petEl();
   e2.classList.add("hop");bubble("Mums, min favorit!",e2);hearts3(e2);play("C5 E5 G5 C6",.08,.6)})}
 function cuddle(){const el=yard.querySelector(`.yp[data-i="${sel}"]`);if(!el)return;
@@ -365,7 +411,7 @@ function cuddle(){const el=yard.querySelector(`.yp[data-i="${sel}"]`);if(!el)ret
  yard.appendChild(h);setTimeout(()=>h.remove(),1000)}
 function drawPanel(){
  const p=PETS[sel];
- $("panel").innerHTML=`<div class="pHead"><div class="big">${p[0]}${accHTML(sel)}</div><div><h3>${p[1]}</h3><p class="fact" style="margin:4px 0 0">${p[2]}</p></div></div>
+ $("panel").innerHTML=`<div class="pHead"><div class="big">${p[0]}${accHTML(sel)}</div><div><h3>${p[1]}</h3><p class="fact" style="margin:4px 0 0">${esc(NAMED(p[2]))}</p></div></div>
  <div class="row"><button class="b main" id="petB">💖 Klappa</button><button class="b" id="offB" ${save.wear[sel]?"":"disabled"}>Ta av</button>
  <label class="b lab">🔊 ${custom[sel]?"Byt":"Eget"} ljud<input type="file" accept="audio/*" id="sndIn" hidden></label>${custom[sel]?`<button class="b" id="sndClr">Återställ ljud</button>`:""}</div>
  <p style="margin:12px 0 0;font-weight:700">Mätt: ${(f=>f<40?"Hungrig 🥺":f<80?"Lite sugen":"Mätt och glad 😊")(full(sel))}</p>
@@ -382,7 +428,7 @@ function drawPanel(){
  for(const b of $("panel").querySelectorAll(".food"))b.onclick=()=>feed(+b.dataset.k,b)}
 function useAcc(a){
  if(!save.owned.includes(a[0])){
-  if(save.stars<a[2]){toast(`Du behöver ${a[2]-save.stars} ★ till, Ella. Klara fler nivåer!`);sound("bump");return}
+  if(save.stars<a[2]){toast(`Du behöver ${a[2]-save.stars} ★ till, ${NM()}. Klara fler nivåer!`);sound("bump");return}
   save.stars-=a[2];save.owned.push(a[0]);toast(`Du köpte ${a[1].toLowerCase()}!`);sound("win")}
  save.wear[sel]=a[0];store();refresh();cuddle()}
 function refresh(){drawWallet();drawYard();drawPanel()}
@@ -411,7 +457,7 @@ function play(seq,step,len,vol){try{audio();if(ac.state==="suspended")ac.resume(
 const custom={};
 function idb(fn){try{const r=indexedDB.open("utUrHagenLjud",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>{try{fn(r.result.transaction("s","readwrite").objectStore("s"))}catch(e){}}}catch(e){}}
 idb(s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){custom[c.key]=URL.createObjectURL(c.value);c.continue()}}});
-function bubble(text,el){if(!el)return;const r=el.getBoundingClientRect(),b=document.createElement("div");b.className="bub";b.textContent=text;
+function bubble(text,el){if(!el)return;const r=el.getBoundingClientRect(),b=document.createElement("div");b.className="bub";b.textContent=NAMED(text);
  b.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+"px";b.style.top=Math.max(8,r.top-38)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function voice(i,el){const s=SAYS[i]||SAYS[0];bubble(s[0],el);
  if(custom[i]){try{const a=new Audio(custom[i]);a.play().catch(()=>{});return}catch(e){}}
@@ -430,7 +476,44 @@ $("toYardB").addEventListener("click",()=>{$("winOv").classList.remove("show");s
 $("nextB").addEventListener("click",()=>{$("winOv").classList.remove("show");start()});
 $("retryB").addEventListener("click",()=>{$("loseOv").classList.remove("show");start()});
 const ro=new ResizeObserver(()=>{if(N)board.style.setProperty("--c",board.clientWidth/N+"px")});ro.observe(board);
-start();
+/* ---------- Spelare & sparning ---------- */
+let askCb=null;
+function ask(title,text,opts,cb){$("askT").textContent=title;$("askP").textContent=text||"";$("askP").hidden=!text;
+ $("askIn").hidden=!opts.name;$("codeTx").hidden=!opts.code;$("askYes").textContent=opts.ok||"OK";$("askNo").hidden=!!opts.noCancel;
+ if(opts.name){$("nameIn").value=opts.name===true?"":opts.name}
+ if(opts.code!=null){$("codeTx").value=opts.code===true?"":opts.code;$("codeTx").readOnly=!!opts.ro}
+ askCb=cb;$("askOv").classList.add("show");setTimeout(()=>{if(opts.name)$("nameIn").focus()},50)}
+$("askNo").onclick=()=>{$("askOv").classList.remove("show");askCb=null};
+$("askYes").onclick=()=>{const cb=askCb;askCb=null;$("askOv").classList.remove("show");if(cb)cb()};
+$("nameIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("askYes").click()});
+function showHome(){
+ const overlays=["menuOv","winOv","loseOv","yardOv"];for(const o of overlays)$(o).classList.remove("show");
+ $("slots").innerHTML=book.slots.map((x,i)=>x?`<div class="slot"><span class="av">${PETS[Math.min(have(x.level),PETS.length)-1][0]}</span>
+  <span class="info"><b>${esc(x.name)}</b><small>Nivå ${x.level} · ${have(x.level)} djur · ★ ${x.stars}</small></span>
+  <button class="b main" data-play="${i}">Spela</button><button class="b del" data-del="${i}" aria-label="Ta bort ${esc(x.name)}">🗑</button></div>`
+  :`<div class="slot"><span class="av">➕</span><span class="info"><b>Ledig plats</b><small>Börja ett nytt spel</small></span><button class="b main" data-new="${i}">Nytt spel</button></div>`).join("");
+ $("homeOv").classList.add("show")}
+$("slots").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.play!=null)play_(+b.dataset.play);
+ if(b.dataset.new!=null){const i=+b.dataset.new;ask("Nytt spel","",{name:true,ok:"Starta"},()=>{const n=$("nameIn").value.trim()||"Ella";book.slots[i]=BLANK(n);persist();play_(i)})}
+ if(b.dataset.del!=null){const i=+b.dataset.del,x=book.slots[i];ask(`Ta bort ${x.name}s spel?`,"Alla djur, stjärnor och saker i det här spelet försvinner för alltid.",{ok:"Ta bort"},()=>{book.slots[i]=null;if(book.active===i)book.active=-1;persist();showHome()})}});
+function play_(i){book.active=i;save=book.slots[i];sel=0;persist();$("homeOv").classList.remove("show");start()}
+$("menuB").onclick=()=>$("menuOv").classList.add("show");
+$("mCloseB").onclick=()=>$("menuOv").classList.remove("show");
+$("saveB").onclick=()=>{store();$("menuOv").classList.remove("show");toast(`Spelet är sparat, ${NM()}!`);sound("win")};
+$("homeB").onclick=()=>{store();showHome()};
+$("newB").onclick=()=>{$("menuOv").classList.remove("show");
+ ask("Börja om från början?",`${NM()}s djur, stjärnor och saker försvinner och spelet startar på nivå 1.`,{ok:"Ja, börja om"},()=>{save=BLANK(save.name);store();sel=0;start();toast("Ett nytt spel har börjat!")})};
+const enc=o=>"UUH1-"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>{t=t.trim().replace(/^UUH1-/,"");return JSON.parse(decodeURIComponent(escape(atob(t))))};
+$("codeB").onclick=()=>{store();$("menuOv").classList.remove("show");const c=enc(save);
+ ask("Din sparkod","Kopiera koden och spara den. I en annan mobil trycker du på ”Ladda in sparkod” i startmenyn och klistrar in den.",{code:c,ro:true,ok:"Kopiera"},()=>{
+  try{navigator.clipboard.writeText(c).then(()=>toast("Koden är kopierad!"),()=>toast("Markera koden och kopiera den själv"))}catch(e){toast("Markera koden och kopiera den själv")}})};
+$("importB").onclick=()=>ask("Ladda in sparkod","Klistra in koden här:",{code:true,ok:"Ladda in"},()=>{
+ let x;try{x=norm(dec($("codeTx").value));if(!(x.level>=1))throw 0}catch(e){toast("Koden fungerade inte – kolla att hela koden är med");return}
+ let i=book.slots.indexOf(null);if(i<0){toast("Alla platser är fulla – ta bort en spelare först");return}
+ book.slots[i]=x;persist();showHome();toast(`${x.name}s spel är inladdat!`)});
+showHome();
 }
 </script>
 </body>

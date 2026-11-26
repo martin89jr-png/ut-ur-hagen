@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ut ur hagen!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: glad, mjuk och uppmuntrande – ett barnspel som känns som en bilderbok
+   IDEA: en solig hage med trästaket där djuren springer ut till Ellas djurgård
+   PICTURE: spelplanen själv; djurgården är en stor äng där djuren bor och klär ut sig
+   COLOUR and TYPE: ängsgrönt, trä-brunt, solgult, rosa accent; Baloo 2 rundad
+   LAYOUT: titelrad, stor spelplan, knappar; djurgård och vinst som helskärmslager */
+:root{color-scheme:light dark;
+ --bg:light-dark(#cdeefc,#14263a);--ink:light-dark(#20351f,#eef6e8);
+ --grass:light-dark(#86cf6d,#2f6b3c);--grass2:light-dark(#76c15e,#285d34);
+ --wood:light-dark(#b8763a,#7a4b22);--wood2:light-dark(#8f5626,#58351a);
+ --tile:light-dark(#fffaf0,#f3ead6);--sun:#ffc93c;--pink:#ff7aa8;--card:light-dark(#ffffff,#1f3650);--soft:light-dark(#f3fbe9,#2a4560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(circle at 85% 6%,color-mix(in srgb,var(--sun) 70%,transparent) 0 46px,transparent 48px),linear-gradient(to bottom,var(--bg) 60%,var(--grass2) 60%);background-attachment:fixed}
+main{max-width:560px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:800;color:var(--wood2);text-shadow:0 2px 0 #fff8}
+:root[data-theme=dark] h1{color:#ffd88a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#ffd88a}}
+.stat{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+.pill{background:var(--card);border-radius:99px;padding:4px 12px;box-shadow:0 2px 0 #0002;white-space:nowrap}
+.hearts{letter-spacing:2px;color:#e8436f}.gold{color:#c98a00}
+.help{margin:0;text-align:center;font-size:16px;background:var(--card);padding:6px 14px;border-radius:14px;box-shadow:0 2px 0 #0002}
+.fence{width:min(94vw,480px,62vh);aspect-ratio:1;padding:3.4%;border-radius:22px;
+ background:repeating-linear-gradient(90deg,var(--wood) 0 22px,var(--wood2) 22px 25px);box-shadow:0 8px 0 var(--wood2),0 14px 24px #0004}
+.board{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;
+ background:repeating-conic-gradient(var(--grass) 0 25%,var(--grass2) 0 50%) 0 0/calc(var(--c) * 2) calc(var(--c) * 2)}
+.pc{position:absolute;padding:4%;transition:transform .32s cubic-bezier(.4,.1,.6,1),opacity .3s}
+.pc.go{transition:transform var(--t) cubic-bezier(.5,0,.9,.6),opacity var(--t) ease-in}
+.tile{position:relative;width:100%;height:100%;border-radius:22%;background:var(--tile);box-shadow:0 5px 0 #0003,inset 0 -4px 0 #0001;
+ display:grid;place-items:center;font-size:calc(var(--c) * .5);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border:0;padding:0;color:inherit}
+.tile:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.tile:active{transform:scale(.94)}
+.rock .tile{background:#9aa39a;cursor:default;box-shadow:0 5px 0 #0004}.rock .tile:active{transform:none}
+.face{line-height:1;transform:translateY(4%)}
+.nose{position:absolute;inset:0;pointer-events:none}
+.nose i{position:absolute;left:50%;top:-14%;width:30%;aspect-ratio:1;margin-left:-15%;background:var(--pink);
+ clip-path:polygon(50% 0,100% 70%,70% 70%,70% 100%,30% 100%,30% 70%,0 70%)}
+.pc.hint .tile{animation:pulse .5s ease-in-out 4 alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px var(--sun),0 5px 0 #0003}}
+.pc.bump .tile{animation:shake .35s}
+@keyframes shake{25%{rotate:-10deg}75%{rotate:10deg}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.b{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:6px 18px;border-radius:16px;border:0;cursor:pointer;
+ background:var(--card);color:var(--ink);box-shadow:0 4px 0 #0003}
+button.b:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+button.b:focus-visible,.shopI:focus-visible{outline:4px solid var(--sun)}
+button.main{background:var(--sun);color:#4a2c00}
+button.b:disabled{opacity:.5;cursor:default}
+.ov{position:fixed;inset:0;background:#0007;display:none;place-items:center;padding:16px;z-index:5}
+.ov.show{display:grid}
+.box{background:var(--card);border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 30px #0005;max-height:92vh;overflow:auto}
+.box h2{margin:0 0 6px;font-size:32px;line-height:1.1;text-wrap:balance}
+.stars{font-size:40px;color:var(--sun);letter-spacing:6px}
+.newpet{font-size:72px;line-height:1;margin:8px 0 2px}
+.fact{background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0 0;font-size:16px}
+/* Djurgården */
+#yardOv{background:var(--bg);display:none;padding:0;place-items:stretch;overflow:auto}
+#yardOv.show{display:block}
+.yWrap{max-width:560px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.yTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.yTop h2{margin:0;font-size:clamp(26px,7vw,36px);line-height:1.05;color:var(--wood2)}
+:root[data-theme=dark] .yTop h2{color:#ffd88a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .yTop h2{color:#ffd88a}}
+.yard{position:relative;height:min(52vh,380px);border-radius:22px;overflow:hidden;touch-action:none;
+ background:radial-gradient(ellipse at 20% 110%,var(--grass2) 0 40%,transparent 41%),radial-gradient(ellipse at 90% 105%,var(--grass2) 0 35%,transparent 36%),var(--grass);
+ box-shadow:inset 0 0 0 6px var(--wood),0 8px 0 var(--wood2)}
+.yard .deco{position:absolute;font-size:26px;pointer-events:none;opacity:.9}
+.yp{position:absolute;width:var(--ps,64px);height:var(--ps,64px);margin:calc(var(--ps,64px) / -2) 0 0 calc(var(--ps,64px) / -2);display:grid;place-items:center;font-size:var(--pf,44px);cursor:grab;user-select:none;-webkit-user-select:none;
+ filter:drop-shadow(0 4px 0 #0003);transition:transform .15s}
+.yp>span{animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.yp.sel{transform:scale(1.18)}.yp.sel::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px dashed var(--sun)}
+.acc{position:absolute;left:50%;translate:-50% 0;font-size:26px;pointer-events:none;line-height:1}
+.acc.hat{top:-16px}.acc.eyes{top:14px;font-size:30px}
+.yp.hop>span{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-22px) scale(1.1)}}
+.heart{position:absolute;pointer-events:none;font-size:22px;animation:rise 1s ease-out forwards}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+.panel{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 0 #0002}
+.pHead{display:flex;gap:12px;align-items:center}
+.big{position:relative;font-size:56px;width:76px;height:76px;display:grid;place-items:center;flex:none;background:var(--soft);border-radius:20px}
+.big .acc.hat{top:-10px;font-size:30px}.big .acc.eyes{top:20px;font-size:32px}
+.pHead h3{margin:0;font-size:26px;line-height:1.1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
+.shopI{font:inherit;border:0;border-radius:14px;background:var(--soft);color:var(--ink);padding:6px 2px;cursor:pointer;min-height:64px;font-size:14px;font-weight:700}
+.shopI b{display:block;font-size:28px;line-height:1.1}
+.shopI.on{box-shadow:0 0 0 3px var(--pink)}
+.shopI.locked{opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px}
+.card{background:var(--soft);border-radius:12px;padding:6px 2px;font-size:13px;text-align:center}
+.card b{display:block;font-size:28px;line-height:1.2}
+.card.lock{opacity:.45}
+label.b.lab{display:inline-flex;align-items:center;font-weight:700;font-size:17px;min-height:48px;padding:6px 18px;border-radius:16px;cursor:pointer;background:var(--card);box-shadow:0 4px 0 #0003;outline:2px solid var(--soft)}
+label.b.lab:focus-within{outline:4px solid var(--sun)}
+.bub{position:fixed;translate:-50% 0;background:#fff;color:#20351f;font-weight:800;font-size:18px;padding:4px 12px;border-radius:16px;box-shadow:0 3px 0 #0003;z-index:9;pointer-events:none;white-space:nowrap;animation:pop 1.3s ease-out forwards}
+.bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes pop{0%{scale:.4;opacity:0}15%{scale:1.1;opacity:1}25%{scale:1}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.want{position:absolute;right:-16px;top:-18px;font-size:20px;background:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;box-shadow:0 2px 0 #0003;animation:bob 1.6s ease-in-out infinite}
+.yp.no>span{animation:shake .4s}
+.meter{height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9fbf,var(--pink));transition:width .5s}
+.food.tip{animation:pulse .4s ease-in-out 6 alternate}
+.flyF{position:fixed;font-size:34px;z-index:10;pointer-events:none;translate:-50% -50%;transition:transform .55s cubic-bezier(.3,-.3,.6,1)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#333;color:#fff;padding:8px 16px;border-radius:14px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+.toast.show{opacity:1}
+.fx{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:8;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pc,.pc.go{transition:none}.fx{display:none}.pc.hint .tile,.pc.bump .tile,.yp>span,.heart{animation:none}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Ut ur hagen!</h1>
+  <div class="stat"><span class="pill" id="lvl">Nivå 1</span><span class="pill gold" id="wallet">★ 0</span><span class="pill hearts" id="hearts" aria-label="Hjärtan">♥♥♥</span></div>
+ </header>
+ <p class="help" id="help">Hej Ella! Tryck på ett djur så springer det åt hållet pilen visar. Är vägen fri kommer det ut ur hagen!</p>
+ <div class="fence"><div class="board" id="board" aria-label="Spelplan"></div></div>
+ <div class="btns">
+  <button class="b" id="hintB">💡 Tips</button>
+  <button class="b" id="resetB">↻ Börja om</button>
+  <button class="b main" id="yardB">🏡 Djurgården</button>
+ </div>
+</main>
+
+<div class="ov" id="winOv"><div class="box">
+ <h2 id="winT">Bra jobbat, Ella!</h2>
+ <div class="stars" id="stars">★★★</div>
+ <p style="margin:0;font-weight:700" id="gain"></p>
+ <div id="petWrap"><p style="margin:8px 0 0">Ett nytt djur flyttar in i din djurgård:</p><div class="newpet" id="newPet">🐰</div><p style="margin:0;font-weight:800;font-size:22px" id="newName">Kanin</p><p class="fact" id="newFact"></p></div>
+ <p style="margin:14px 0 0" class="btns"><button class="b" id="toYardB">🏡 Djurgården</button><button class="b main" id="nextB">Nästa nivå →</button></p>
+</div></div>
+
+<div class="ov" id="loseOv"><div class="box">
+ <h2>Oj då, Ella!</h2><p>Hjärtana tog slut, men djuren väntar på dig. Försök igen!</p>
+ <button class="b main" id="retryB">Försök igen</button>
+</div></div>
+
+<div class="ov" id="yardOv"><div class="yWrap">
+ <div class="yTop"><h2>Ellas djurgård</h2><div class="stat"><span class="pill gold" id="wallet2">★ 0</span><button class="b main" id="backB">Spela →</button></div></div>
+ <div class="yard" id="yard" aria-label="Djurgården – dra djuren för att flytta dem"></div>
+ <div class="panel" id="panel"></div>
+ <div class="panel"><b id="colCount"></b><div class="grid" id="colGrid"></div></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* [emoji, namn, fakta, bubbla, melodi, tempo, klangtid, favoritmat] */
+const PETS=[
+["🐰","Kanin","Kaniner kan se nästan runt hela huvudet utan att vrida på det.","Hopp hopp!","E5 G5",.11,.5,"Morot"],
+["🐱","Katt","Katter sover ungefär 12–16 timmar varje dygn.","Mjau!","G5 E5",.16,.7,"Fisk"],
+["🐶","Hund","Varje hunds nos är unik, precis som våra fingeravtryck.","Voff voff!","C5 C5 G5",.12,.5,"Ben"],
+["🐹","Hamster","Hamstrar kan stoppa mat i kinderna, som små matsäckar.","Pip pip!","A5 C6 A5",.08,.4,"Frön"],
+["🐼","Panda","Pandor äter bambu i ungefär 12 timmar om dagen.","Mmm!","C4 E4 G4",.2,.9,"Bambu"],
+["🦊","Räv","Räven använder sin yviga svans som filt när den sover.","Yipp!","D5 G5 A5",.1,.5,"Bär"],
+["🐸","Groda","Grodor dricker inte med munnen – de tar upp vatten genom huden.","Kväk!","G4 C5",.12,.5,"Fluga"],
+["🐷","Gris","Grisar är smarta och kan lära sig känna igen sitt eget namn.","Nöff nöff!","E4 D4 C4",.14,.6,"Äpple"],
+["🐨","Koala","Koalor kan sova upp till 20 timmar om dygnet.","Gäsp…","A4 G4",.26,1,"Löv"],
+["🐮","Ko","Kor tycker om att ha en bästa kompis i hagen.","Muuu!","C4 G3",.32,1.3,"Hö"],
+["🐤","Kyckling","Kycklingar börjar pipa till sin mamma redan inne i ägget.","Pip!","C6 A5 C6",.08,.4,"Majs"],
+["🐵","Apa","Apor putsar varandras päls för att visa att de är vänner.","U-u-a-a!","C5 E5 G5 E5",.1,.5,"Banan"],
+["🐯","Tiger","Ingen tiger har exakt samma ränder som någon annan.","Grrr!","G3 C4",.22,1,"Kött"],
+["🦁","Lejon","Ett lejons vrål kan höras flera kilometer bort.","Roaar!","C4 G4 C5",.18,1.1,"Kött"],
+["🐻","Björn","Björnen sover hela vintern i ett ide.","Brumm!","C4 D4",.3,1.2,"Honung"],
+["🦔","Igelkott","En igelkott har ungefär 5 000 taggar på ryggen.","Fnys!","E5 D5 E5",.08,.4,"Larv"],
+["🐧","Pingvin","Pingviner kan inte flyga, men de är supersnabba simmare.","Kraa!","G4 A4 G4",.12,.6,"Fisk"],
+["🦉","Uggla","Ugglor kan vrida huvudet nästan tre fjärdedels varv.","Ho hoo!","A4 E4",.3,1,"Larv"],
+["🐢","Sköldpadda","Vissa sköldpaddor kan bli över 100 år gamla.","Mums!","D4 E4",.3,1,"Sallad"],
+["🦄","Enhörning","Enhörningar finns bara i sagor – men i Ellas djurgård bor en!","Pling!","C5 E5 G5 C6 E6",.09,1.2,"Regnbågsgodis"],
+["🐭","Mus","Möss kan både klättra, hoppa och simma.","Pip!","C6 D6",.07,.35,"Ost"],
+["🐿️","Ekorre","Ekorren gömmer nötter och glömmer några – då kan nya träd växa upp.","Tjick tjick!","D6 C6 A5",.07,.35,"Nötter"],
+["🦌","Rådjur","Rådjursungar har vita prickar som hjälper dem att gömma sig.","Bäff!","A4 D5",.15,.7,"Löv"],
+["🐴","Häst","Hästar kan sova stående.","Gnägg!","G5 E5 D5 C5",.09,.6,"Äpple"],
+["🐑","Får","Får kan känna igen ansikten, både på andra får och på människor.","Bää!","E5 E5",.18,.6,"Hö"],
+["🐐","Get","Getter är jätteduktiga på att klättra på branta berg.","Määä!","A4 A4 G4",.12,.5,"Löv"],
+["🦆","Anka","Ankans fjädrar är vattentäta, så den blir aldrig blöt in på huden.","Kvack!","C5 A4",.12,.4,"Sallad"],
+["🐝","Bi","Bin dansar för att visa varandra var blommorna finns.","Bzzz!","G5 A5 G5 A5",.06,.3,"Nektar"],
+["🦋","Fjäril","Fjärilar känner smak med fötterna.","Fladder!","E6 D6 C6",.1,.6,"Nektar"],
+["🐌","Snigel","Sniglar har tusentals pyttesmå tänder på tungan.","Slurp…","C5 D5",.4,1.2,"Sallad"],
+["🦒","Giraff","Giraffens tunga är ungefär en halv meter lång.","Hmm?","G4 C5 E5",.2,.9,"Löv"],
+["🐘","Elefant","Elefanter använder snabeln som näsa, hand och dusch.","Tuuut!","C4 E4 G4 C5",.16,1.1,"Melon"],
+["🦓","Zebra","Varje zebra har sitt alldeles egna randmönster.","Ihaa!","E5 C5",.14,.6,"Hö"],
+["🦛","Flodhäst","Flodhästar kan hålla andan under vatten i ungefär fem minuter.","Blubb!","D4 C4",.25,1,"Hö"],
+["🐊","Krokodil","Krokodiler har funnits sedan dinosauriernas tid.","Snapp!","G3 D4",.15,.7,"Fisk"],
+["🦩","Flamingo","Flamingor blir rosa av räkorna de äter.","Honk!","A5 E5",.14,.6,"Räkor"],
+["🦜","Papegoja","Papegojor kan lära sig härma ord.","Hej Ella!","C6 A5 G5 A5",.08,.5,"Frön"],
+["🐬","Delfin","Delfiner har egna namn – en speciell vissling för varje delfin.","Klick klick!","G5 C6 E6",.08,.5,"Fisk"],
+["🐳","Val","Blåvalen är det största djuret som någonsin har levt.","Hoooo!","C4 G4 E4",.35,1.6,"Räkor"],
+["🐙","Bläckfisk","Bläckfiskar har tre hjärtan.","Blopp!","E4 G4 A4",.12,.6,"Räkor"],
+["🦭","Säl","Sälar kan sova i vattnet.","Arf arf!","D5 D5",.14,.5,"Fisk"],
+["🐻‍❄️","Isbjörn","Isbjörnens päls ser vit ut, men huden under är svart.","Brrr!","E4 D4",.3,1.2,"Fisk"],
+["🦦","Utter","Uttrar håller varandra i tassarna när de sover.","Piip!","G5 A5 C6",.09,.5,"Fisk"],
+["🦫","Bäver","Bävrar bygger dammar av pinnar och lera.","Knack knack!","D5 D5 D5",.1,.4,"Löv"],
+["🦡","Grävling","Grävlingar bor i långa gångar under jorden.","Grumf!","A3 C4",.2,.8,"Larv"],
+["🦇","Fladdermus","Fladdermöss hittar i mörkret genom att lyssna på ekon.","Ping!","E6 G5",.12,.8,"Fluga"],
+["🐺","Varg","Vargar ylar för att prata med sin flock.","Aoooo!","C5 E5 G5",.3,1.4,"Kött"],
+["🦘","Känguru","Kängurubebisen bor i mammans pung.","Boing!","C5 G5",.1,.5,"Hö"],
+["🦥","Sengångare","Sengångare rör sig så sakta att det kan växa alger i pälsen.","Heeej…","G4 E4 D4",.4,1.4,"Löv"],
+["🦙","Lama","Lamor nynnar för att prata med varandra.","Mmmm!","D5 E5 D5",.16,.7,"Hö"],
+["🐪","Kamel","Kamelens puckel är full av fett, inte av vatten.","Hrrm!","A3 D4",.25,1,"Hö"],
+["🦏","Noshörning","Noshörningens horn är gjort av samma ämne som våra naglar.","Frust!","C4 C4",.2,.8,"Löv"],
+["🐆","Leopard","Leoparder kan bära upp sin mat i träd.","Rrrr!","D4 G4",.18,.8,"Kött"],
+["🦚","Påfågel","Påfågelhanen visar upp sin fina stjärt för att imponera.","Tada!","C5 G5 E6",.12,.9,"Frön"],
+["🦢","Svan","Svanar kan hålla ihop med samma partner hela livet.","Huu!","E5 A5",.22,1,"Sallad"],
+["🦎","Ödla","Vissa ödlor kan tappa svansen och få en ny.","Zipp!","A5 E6",.06,.4,"Fluga"],
+["🐠","Clownfisk","Clownfiskar bor tryggt i havsanemoner.","Blubb blubb!","E5 G5 E5",.09,.5,"Räkor"],
+["🦈","Haj","Hajar har funnits längre än det har funnits träd!","Swisch!","G3 G4",.12,.8,"Fisk"],
+["🦕","Dinosaurie","Vissa dinosaurier var lika långa som tre bussar.","Bom bom!","C4 G3 C4",.25,1.2,"Löv"],
+["🐉","Drake","Drakar finns bara i sagor – men den här är jättesnäll!","Fffff!","C5 G5 C6 E6 G6",.1,1.4,"Regnbågsgodis"]];
+const FOODS=[["🥕","Morot"],["🐟","Fisk"],["🦴","Ben"],["🌻","Frön"],["🎋","Bambu"],["🍓","Bär"],["🪰","Fluga"],["🍎","Äpple"],["🍃","Löv"],["🌾","Hö"],["🌽","Majs"],["🍌","Banan"],["🥩","Kött"],["🍯","Honung"],["🐛","Larv"],["🥬","Sallad"],["🥜","Nötter"],["🌺","Nektar"],["🦐","Räkor"],["🧀","Ost"],["🍉","Melon"],["🍬","Regnbågsgodis"]];
+const FAV=PETS.map(p=>FOODS.findIndex(f=>f[1]===p[7]));
+const SAYS=PETS.map(p=>p.slice(3,7));
+/* Nya djur: efter varje nivå t.o.m. 15, sedan vartannat t.o.m. 40, sedan vart tredje */
+const gives=L=>L<=15||(L<=40&&L%2===0)||(L>40&&L%3===0);
+const ACC=[["🎀","Rosett",2,"hat"],["🌸","Blomma",2,"hat"],["🧢","Keps",3,"hat"],["🕶️","Solglasögon",4,"eyes"],["🎩","Hög hatt",5,"hat"],["👓","Glasögon",4,"eyes"],["⛑️","Hjälm",6,"hat"],["👑","Krona",8,"hat"]];
+const DIRS={u:[0,-1,0],r:[1,0,90],d:[0,1,180],l:[-1,0,270]};
+const $=id=>document.getElementById(id);
+const board=$("board");
+let save={level:1,best:{},stars:null,owned:[],wear:{},pos:{},fed:{}};
+try{const s=JSON.parse(localStorage.getItem("utUrHagen")||"null");if(s&&s.level)save=Object.assign(save,s)}catch(e){}
+if(!save.fed)save.fed={};
+if(save.stars==null)save.stars=Object.keys(save.best).filter(k=>/^\d+$/.test(k)).reduce((t,k)=>t+save.best[k],0);
+const store=()=>{try{localStorage.setItem("utUrHagen",JSON.stringify(save))}catch(e){}};
+const have=(lv=save.level)=>{let n=3;for(let L=1;L<lv;L++)if(gives(L))n++;return Math.min(PETS.length,n)};
+const nextIn=()=>{if(have()>=PETS.length)return 0;let k=save.level;while(!gives(k))k++;return k-save.level+1};
+const accOf=i=>ACC.find(a=>a[0]===save.wear[i]);
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let N,animals,rocks,hearts,done=false;
+function freeSteps(x,y,d,occ){const[dx,dy]=DIRS[d];let s=0,cx=x+dx,cy=y+dy;
+ while(cx>=0&&cy>=0&&cx<N&&cy<N){if(occ(cx,cy))return{blocked:true,steps:s};s++;cx+=dx;cy+=dy}
+ return{blocked:false,steps:s}}
+
+function generate(L){
+ const r=rng(L*7919+13);
+ N=Math.min(4+Math.floor((L-1)/3),8);
+ const cells=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)cells.push([x,y]);
+ shuffle(cells,r);
+ const grid={};const occ=(x,y)=>grid[x+","+y];
+ rocks=[];const nR=L<4?0:Math.min(1+Math.floor((L-4)/2),Math.floor(N*N/8));
+ for(let i=0;i<nR;i++){const[x,y]=cells.pop();grid[x+","+y]=1;rocks.push({x,y})}
+ const fill=Math.min(.5+L*.03,.85),target=Math.round(cells.length*fill);
+ const list=[],n=have(L);
+ for(const[x,y]of cells){if(list.length>=target)break;
+  for(const d of shuffle(["u","r","d","l"],r)){
+   if(!freeSteps(x,y,d,occ).blocked){const pi=Math.floor(r()*n);const a={x,y,d,pi};grid[x+","+y]=a;list.push(a);break}}}
+ return list}
+const occAt=(x,y)=>animals.some(a=>a.x===x&&a.y===y)||rocks.some(k=>k.x===x&&k.y===y);
+
+function accHTML(i){const a=accOf(i);return a?`<span class="acc ${a[3]}">${a[0]}</span>`:""}
+function piece(x,y,inner,cls){const el=document.createElement("div");el.className="pc "+(cls||"");
+ el.style.cssText=`left:${x*100/N}%;top:${y*100/N}%;width:${100/N}%;height:${100/N}%`;el.innerHTML=inner;board.appendChild(el);return el}
+
+function start(){
+ const L=save.level;animals=generate(L);hearts=3;done=false;
+ $("lvl").textContent="Nivå "+L;drawHearts();drawWallet();
+ $("help").style.display=L<=2||L===4?"":"none";
+ if(L===4)$("help").textContent="Nytt, Ella: stenar! Ingen kan springa igenom en sten, så leta efter en annan väg.";
+ board.innerHTML="";board.style.setProperty("--c",board.clientWidth/N+"px");
+ for(const k of rocks)piece(k.x,k.y,`<div class="tile" aria-hidden="true"><span class="face">🪨</span></div>`,"rock");
+ for(const a of animals){
+  a.el=piece(a.x,a.y,`<button class="tile" aria-label="${PETS[a.pi][1]} som springer ${({u:"uppåt",r:"åt höger",d:"nedåt",l:"åt vänster"})[a.d]}"><span class="nose" style="rotate:${DIRS[a.d][2]}deg"><i></i></span><span class="face">${PETS[a.pi][0]}</span></button>`);
+  a.el.querySelector("button").addEventListener("click",()=>tap(a))}
+}
+function drawHearts(){$("hearts").textContent="♥".repeat(hearts)+"♡".repeat(3-hearts)}
+function drawWallet(){$("wallet").textContent=$("wallet2").textContent="★ "+save.stars}
+
+function tap(a){
+ if(done||a.gone||a.moving)return;
+ const el=a.el,[dx,dy]=DIRS[a.d],p=freeSteps(a.x,a.y,a.d,occAt);
+ if(!p.blocked){
+  a.gone=true;animals=animals.filter(b=>b!==a);
+  const dist=p.steps+2,t=.12+dist*.07;
+  el.style.setProperty("--t",t+"s");el.classList.add("go");
+  requestAnimationFrame(()=>{el.style.transform=`translate(${dx*dist*100}%,${dy*dist*100}%)`;el.style.opacity="0"});
+  setTimeout(()=>el.remove(),t*1000+50);
+  voice(a.pi,el);
+  if(!animals.length){done=true;setTimeout(win,t*1000+150)}
+ }else{
+  a.moving=true;const s=p.steps+.25;
+  el.style.transform=`translate(${dx*s*100}%,${dy*s*100}%)`;
+  setTimeout(()=>{el.style.transform="";el.classList.add("bump");sound("bump")},320);
+  setTimeout(()=>{el.classList.remove("bump");a.moving=false},700);
+  hearts--;drawHearts();
+  if(hearts<=0){done=true;setTimeout(()=>$("loseOv").classList.add("show"),800)}
+ }
+}
+
+function win(){
+ const L=save.level,st=hearts,prev=save.best[L]||0,g=Math.max(0,st-prev);
+ save.best[L]=Math.max(prev,st);save.stars+=g;
+ $("stars").textContent="★".repeat(st)+"☆".repeat(3-st);
+ $("winT").textContent=["","Du klarade det, Ella!","Snyggt, Ella!","Perfekt, Ella!"][st];
+ $("gain").textContent=g?`+${g} ★ att handla för i djurgården`:"";
+ const before=have();save.level=L+1;const idx=before;
+ if(have()>before){
+  $("petWrap").style.display="";$("newPet").textContent=PETS[idx][0];$("newName").textContent=PETS[idx][1];$("newFact").textContent="Visste du? "+PETS[idx][2]}
+ else{$("petWrap").style.display="none";const k=nextIn();if(k)$("gain").textContent+=(g?" · ":"")+`Nästa nya djur om ${k} ${k===1?"nivå":"nivåer"}!`}
+ store();drawWallet();
+ confetti();sound("win");$("winOv").classList.add("show")}
+
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const bits=["🌸","⭐","💖","🌼","✨"];
+ for(let i=0;i<22;i++){const s=document.createElement("span");s.className="fx";s.textContent=bits[i%bits.length];
+  s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+
+/* ---------- Djurgården ---------- */
+const yard=$("yard");let sel=0;
+function openYard(){$("yardOv").classList.add("show");drawYard();drawPanel();drawCol()}
+function drawYard(){
+ const n=have(),r=rng(99);yard.style.setProperty("--ps",n>40?"42px":n>24?"52px":"64px");yard.style.setProperty("--pf",n>40?"28px":n>24?"36px":"44px");
+ yard.innerHTML=["🌼","🌷","🌳","🌻","🍄","🌼"].map((d,i)=>`<span class="deco" style="left:${[6,82,88,4,50,30][i]}%;top:${[80,12,70,8,88,20][i]}%">${d}</span>`).join("");
+ for(let i=0;i<n;i++){
+  if(!save.pos[i])save.pos[i]=[12+r()*76,16+r()*70];
+  const el=document.createElement("div");el.className="yp"+(i===sel?" sel":"");el.dataset.i=i;
+  el.style.left=save.pos[i][0]+"%";el.style.top=save.pos[i][1]+"%";el.style.setProperty("--d",(i*.37%2.4)+"s");
+  el.innerHTML=`<span>${PETS[i][0]}</span>${accHTML(i)}${full(i)<40?`<span class="want">${FOODS[FAV[i]][0]}</span>`:""}`;el.setAttribute("role","button");el.setAttribute("aria-label",PETS[i][1]);el.tabIndex=0;
+  yard.appendChild(el)}}
+let drag=null;
+yard.addEventListener("pointerdown",e=>{const el=e.target.closest(".yp");if(!el)return;
+ drag={el,i:+el.dataset.i,x:e.clientX,y:e.clientY,moved:false};el.setPointerCapture(e.pointerId)});
+yard.addEventListener("pointermove",e=>{if(!drag)return;
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+ if(!drag.moved)return;const b=yard.getBoundingClientRect();
+ const px=Math.max(8,Math.min(92,(e.clientX-b.left)/b.width*100)),py=Math.max(12,Math.min(90,(e.clientY-b.top)/b.height*100));
+ drag.el.style.left=px+"%";drag.el.style.top=py+"%";save.pos[drag.i]=[px,py]});
+yard.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;
+ if(d.moved)store();else select(d.i,true)});
+yard.addEventListener("keydown",e=>{const el=e.target.closest(".yp");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(+el.dataset.i,true)}});
+function select(i,pet){sel=i;for(const el of yard.querySelectorAll(".yp"))el.classList.toggle("sel",+el.dataset.i===i);if(pet)cuddle();drawPanel()}
+function full(i){const e=save.fed[i];if(!e)return 55;return Math.max(0,Math.min(100,e.f-(Date.now()-e.t)/36e5*12.5))}
+const petEl=()=>yard.querySelector(`.yp[data-i="${sel}"]`);
+function fly(txt,from,to,cb){if(!from||!to||matchMedia("(prefers-reduced-motion:reduce)").matches){cb();return}
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement("span");f.className="flyF";f.textContent=txt;
+ f.style.left=a.left+a.width/2+"px";f.style.top=a.top+a.height/2+"px";document.body.appendChild(f);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.6)`}));
+ setTimeout(()=>{f.remove();cb()},560)}
+function hearts3(el){for(let k=0;k<3;k++){const h=document.createElement("span");h.className="heart";h.textContent=["💖","✨","💕"][k];
+ h.style.left=`calc(${el.style.left} + ${(k-1)*22}px)`;h.style.top=`calc(${el.style.top} - 40px)`;h.style.animationDelay=k*.12+"s";yard.appendChild(h);setTimeout(()=>h.remove(),1400)}}
+function feed(k,btn){const i=sel,name=PETS[i][1];
+ fly(FOODS[k][0],btn,petEl(),()=>{const el=petEl(),f=full(i);if(!el)return;
+  if(k!==FAV[i]){bubble("Nej tack!",el);el.classList.remove("no");void el.offsetWidth;el.classList.add("no");play("E4 D4",.16,.5,.15);
+   const fb=$("panel").querySelector(`.food[data-k="${FAV[i]}"]`);if(fb){fb.classList.remove("tip");void fb.offsetWidth;fb.classList.add("tip")}
+   toast(`${name} vill hellre ha något annat. Titta vad som blinkar!`);return}
+  if(f>=95){bubble("Jag är mätt!",el);play("G5 E5",.15,.6,.15);return}
+  save.fed[i]={f:Math.min(100,f+50),t:Date.now()};
+  if(f<50){save.stars++;toast(`+1 ★ för att du tog hand om ${name}, Ella!`)}
+  store();drawWallet();drawYard();drawPanel();const e2=petEl();
+  e2.classList.add("hop");bubble("Mums, min favorit!",e2);hearts3(e2);play("C5 E5 G5 C6",.08,.6)})}
+function cuddle(){const el=yard.querySelector(`.yp[data-i="${sel}"]`);if(!el)return;
+ el.classList.remove("hop");void el.offsetWidth;el.classList.add("hop");voice(sel,el);
+ const h=document.createElement("span");h.className="heart";h.textContent="💖";h.style.left=el.style.left;h.style.top=`calc(${el.style.top} - 40px)`;
+ yard.appendChild(h);setTimeout(()=>h.remove(),1000)}
+function drawPanel(){
+ const p=PETS[sel];
+ $("panel").innerHTML=`<div class="pHead"><div class="big">${p[0]}${accHTML(sel)}</div><div><h3>${p[1]}</h3><p class="fact" style="margin:4px 0 0">${p[2]}</p></div></div>
+ <div class="row"><button class="b main" id="petB">💖 Klappa</button><button class="b" id="offB" ${save.wear[sel]?"":"disabled"}>Ta av</button>
+ <label class="b lab">🔊 ${custom[sel]?"Byt":"Eget"} ljud<input type="file" accept="audio/*" id="sndIn" hidden></label>${custom[sel]?`<button class="b" id="sndClr">Återställ ljud</button>`:""}</div>
+ <p style="margin:12px 0 0;font-weight:700">Mätt: ${(f=>f<40?"Hungrig 🥺":f<80?"Lite sugen":"Mätt och glad 😊")(full(sel))}</p>
+ <div class="meter"><i style="width:${full(sel)}%"></i></div>
+ <p style="margin:10px 0 0;font-weight:700">Mata ${p[1]} – vad är favoritmaten?</p>
+ <div class="shop">${FOODS.map((fd,k)=>`<button class="shopI food" data-k="${k}" aria-label="Ge ${fd[1]}"><b>${fd[0]}</b>${fd[1]}</button>`).join("")}</div>
+ <p style="margin:10px 0 0;font-weight:700">Klä ut ${p[1]} – köp saker med stjärnor:</p>
+ <div class="shop">${ACC.map((a,k)=>{const own=save.owned.includes(a[0]);return`<button class="shopI ${save.wear[sel]===a[0]?"on":""} ${own?"":"locked"}" data-k="${k}"><b>${a[0]}</b>${own?a[1]:"★ "+a[2]}</button>`}).join("")}</div>`;
+ $("petB").onclick=cuddle;
+ $("sndIn").onchange=e=>setSound(sel,e.target.files[0]);
+ if($("sndClr"))$("sndClr").onclick=()=>clearSound(sel);
+ $("offB").onclick=()=>{delete save.wear[sel];store();refresh()};
+ for(const b of $("panel").querySelectorAll(".shopI:not(.food)"))b.onclick=()=>useAcc(ACC[+b.dataset.k]);
+ for(const b of $("panel").querySelectorAll(".food"))b.onclick=()=>feed(+b.dataset.k,b)}
+function useAcc(a){
+ if(!save.owned.includes(a[0])){
+  if(save.stars<a[2]){toast(`Du behöver ${a[2]-save.stars} ★ till, Ella. Klara fler nivåer!`);sound("bump");return}
+  save.stars-=a[2];save.owned.push(a[0]);toast(`Du köpte ${a[1].toLowerCase()}!`);sound("win")}
+ save.wear[sel]=a[0];store();refresh();cuddle()}
+function refresh(){drawWallet();drawYard();drawPanel()}
+function drawCol(){const n=have();
+ $("colCount").textContent=`Du har ${n} av ${PETS.length} djur`;
+ $("colGrid").innerHTML=PETS.map((p,i)=>i<n?`<div class="card"><b>${p[0]}</b>${p[1]}</div>`:`<div class="card lock"><b>?</b>Hemligt</div>`).join("")}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
+
+/* ---------- Ljud ---------- */
+let ac;
+/* Mjuka klockljud i C-dur pentaton – allt klingar ihop */
+let master,echo;
+function audio(){if(ac)return ac;ac=new(window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.gain.value=.5;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+ echo=ac.createDelay();echo.delayTime.value=.22;const fb=ac.createGain();fb.gain.value=.25;const wet=ac.createGain();wet.gain.value=.3;
+ master.connect(lp);lp.connect(ac.destination);lp.connect(echo);echo.connect(fb);fb.connect(echo);echo.connect(wet);wet.connect(ac.destination);return ac}
+const NOTE={G3:196,A3:220,C4:262,D4:294,E4:330,G4:392,A4:440,C5:523,D5:587,E5:659,G5:784,A5:880,C6:1047,D6:1175,E6:1319,G6:1568};
+function bell(f,t,d,vol){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
+ o.type="sine";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*2.01;g2.gain.value=.25;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+ o.connect(g);o2.connect(g2).connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function play(seq,step,len,vol){try{audio();if(ac.state==="suspended")ac.resume();let t=ac.currentTime+.02;
+ for(const n of seq.split(" ")){bell(NOTE[n],t,len,vol||.22);t+=step}}catch(e){}}
+/* Vad djuren säger: [text i bubblan, röstens tonhöjd, hastighet] */
+/* [bubbla, melodi, tempo, klangtid] – små djur ljust och snabbt, stora djur lågt och lugnt */
+const custom={};
+function idb(fn){try{const r=indexedDB.open("utUrHagenLjud",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>{try{fn(r.result.transaction("s","readwrite").objectStore("s"))}catch(e){}}}catch(e){}}
+idb(s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){custom[c.key]=URL.createObjectURL(c.value);c.continue()}}});
+function bubble(text,el){if(!el)return;const r=el.getBoundingClientRect(),b=document.createElement("div");b.className="bub";b.textContent=text;
+ b.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+"px";b.style.top=Math.max(8,r.top-38)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1300)}
+function voice(i,el){const s=SAYS[i]||SAYS[0];bubble(s[0],el);
+ if(custom[i]){try{const a=new Audio(custom[i]);a.play().catch(()=>{});return}catch(e){}}
+ play(s[1],s[2],s[3])}
+function setSound(i,file){if(!file)return;idb(s=>{s.put(file,i)});if(custom[i])URL.revokeObjectURL(custom[i]);custom[i]=URL.createObjectURL(file);toast("Nytt ljud sparat!");drawPanel();cuddle()}
+function clearSound(i){idb(s=>{s.delete(i)});if(custom[i])URL.revokeObjectURL(custom[i]);delete custom[i];toast("Ljudet är återställt");drawPanel()}
+const sound=k=>k==="bump"?play("D4",.1,.35,.18):play("C5 E5 G5 C6 G5 C6",.12,1);
+
+$("hintB").addEventListener("click",()=>{if(done)return;
+ const a=animals.find(a=>!a.moving&&!freeSteps(a.x,a.y,a.d,occAt).blocked);
+ if(a){a.el.classList.remove("hint");void a.el.offsetWidth;a.el.classList.add("hint");setTimeout(()=>a.el.classList.remove("hint"),2100)}});
+$("resetB").addEventListener("click",start);
+$("yardB").addEventListener("click",openYard);
+$("backB").addEventListener("click",()=>{$("yardOv").classList.remove("show");if(done)start()});
+$("toYardB").addEventListener("click",()=>{$("winOv").classList.remove("show");sel=Math.min(save.level+1,PETS.length-1);openYard()});
+$("nextB").addEventListener("click",()=>{$("winOv").classList.remove("show");start()});
+$("retryB").addEventListener("click",()=>{$("loseOv").classList.remove("show");start()});
+const ro=new ResizeObserver(()=>{if(N)board.style.setProperty("--c",board.clientWidth/N+"px")});ro.observe(board);
+start();
+}
+</script>
+</body>
+</html>

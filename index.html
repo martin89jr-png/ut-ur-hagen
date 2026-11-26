@@ -33,17 +33,22 @@ h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:800;colo
  background:repeating-linear-gradient(90deg,var(--wood) 0 22px,var(--wood2) 22px 25px);box-shadow:0 8px 0 var(--wood2),0 14px 24px #0004}
 .board{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;
  background:repeating-conic-gradient(var(--grass) 0 25%,var(--grass2) 0 50%) 0 0/calc(var(--c) * 2) calc(var(--c) * 2)}
-.pc{position:absolute;padding:4%;transition:transform .32s cubic-bezier(.4,.1,.6,1),opacity .3s}
+.pc{position:absolute;padding:calc(var(--c) * .07);transition:transform .32s cubic-bezier(.4,.1,.6,1),opacity .3s}
 .pc.go{transition:transform var(--t) cubic-bezier(.5,0,.9,.6),opacity var(--t) ease-in}
 .tile{position:relative;width:100%;height:100%;border-radius:22%;background:var(--tile);box-shadow:0 5px 0 #0003,inset 0 -4px 0 #0001;
- display:grid;place-items:center;font-size:calc(var(--c) * .5);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border:0;padding:0;color:inherit}
+ display:grid;place-items:center;font-size:calc(var(--c) * .42);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border:0;padding:0;color:inherit}
 .tile:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .tile:active{transform:scale(.94)}
 .rock .tile{background:#9aa39a;cursor:default;box-shadow:0 5px 0 #0004}.rock .tile:active{transform:none}
 .face{line-height:1;transform:translateY(4%)}
 .nose{position:absolute;inset:0;pointer-events:none}
-.nose i{position:absolute;left:50%;top:-14%;width:30%;aspect-ratio:1;margin-left:-15%;background:var(--pink);
- clip-path:polygon(50% 0,100% 70%,70% 70%,70% 100%,30% 100%,30% 70%,0 70%)}
+.nose i{position:absolute;left:50%;top:-12%;width:50%;aspect-ratio:1;margin-left:-25%;border-radius:50%;
+ background:#6a2fb3;border:max(2px,calc(var(--c) * .035)) solid #fff;box-shadow:0 2px 0 #0004;display:grid;place-items:center}
+.nose svg{width:72%;height:72%;fill:#fff}
+.tile[data-d=u] .face{transform:translateY(20%)}.tile[data-d=d] .face{transform:translateY(-16%)}
+.tile[data-d=l] .face{transform:translate(20%,4%)}.tile[data-d=r] .face{transform:translate(-20%,4%)}
+.tile[data-d=u]{border-top:max(3px,calc(var(--c) * .05)) solid #6a2fb3}.tile[data-d=d]{border-bottom:max(3px,calc(var(--c) * .05)) solid #6a2fb3}
+.tile[data-d=l]{border-left:max(3px,calc(var(--c) * .05)) solid #6a2fb3}.tile[data-d=r]{border-right:max(3px,calc(var(--c) * .05)) solid #6a2fb3}
 .pc.hint .tile{animation:pulse .5s ease-in-out 4 alternate}
 @keyframes pulse{to{box-shadow:0 0 0 6px var(--sun),0 5px 0 #0003}}
 .pc.bump .tile{animation:shake .35s}
@@ -317,7 +322,7 @@ function start(){
  board.innerHTML="";board.style.setProperty("--c",board.clientWidth/N+"px");
  for(const k of rocks)piece(k.x,k.y,`<div class="tile" aria-hidden="true"><span class="face">🪨</span></div>`,"rock");
  for(const a of animals){
-  a.el=piece(a.x,a.y,`<button class="tile" aria-label="${PETS[a.pi][1]} som springer ${({u:"uppåt",r:"åt höger",d:"nedåt",l:"åt vänster"})[a.d]}"><span class="nose" style="rotate:${DIRS[a.d][2]}deg"><i></i></span><span class="face">${PETS[a.pi][0]}</span></button>`);
+  a.el=piece(a.x,a.y,`<button class="tile" data-d="${a.d}" aria-label="${PETS[a.pi][1]} som springer ${({u:"uppåt",r:"åt höger",d:"nedåt",l:"åt vänster"})[a.d]}"><span class="nose" style="rotate:${DIRS[a.d][2]}deg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 13h-6v9H8v-9H2z"/></svg></i></span><span class="face">${PETS[a.pi][0]}</span></button>`);
   a.el.querySelector("button").addEventListener("click",()=>tap(a))}
 }
 function drawHearts(){$("hearts").textContent="♥".repeat(hearts)+"♡".repeat(3-hearts)}

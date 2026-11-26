@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Ut ur hagen!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -42,9 +43,8 @@ h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:800;colo
 .rock .tile{background:#9aa39a;cursor:default;box-shadow:0 5px 0 #0004}.rock .tile:active{transform:none}
 .face{line-height:1;transform:translateY(4%)}
 .nose{position:absolute;inset:0;pointer-events:none}
-.nose i{position:absolute;left:50%;top:-12%;width:50%;aspect-ratio:1;margin-left:-25%;border-radius:50%;
- background:#6a2fb3;border:max(2px,calc(var(--c) * .035)) solid #fff;box-shadow:0 2px 0 #0004;display:grid;place-items:center}
-.nose svg{width:72%;height:72%;fill:#fff}
+.nose i{position:absolute;left:50%;top:-14%;width:56%;aspect-ratio:1;margin-left:-28%;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%235a1fa8'/%3E%3Cpath d='M50 18 78 50H61v32H39V50H22z' fill='%23ffffff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 .tile[data-d=u] .face{transform:translateY(20%)}.tile[data-d=d] .face{transform:translateY(-16%)}
 .tile[data-d=l] .face{transform:translate(20%,4%)}.tile[data-d=r] .face{transform:translate(-20%,4%)}
 .tile[data-d=u]{border-top:max(3px,calc(var(--c) * .05)) solid #6a2fb3}.tile[data-d=d]{border-bottom:max(3px,calc(var(--c) * .05)) solid #6a2fb3}
@@ -322,7 +322,7 @@ function start(){
  board.innerHTML="";board.style.setProperty("--c",board.clientWidth/N+"px");
  for(const k of rocks)piece(k.x,k.y,`<div class="tile" aria-hidden="true"><span class="face">🪨</span></div>`,"rock");
  for(const a of animals){
-  a.el=piece(a.x,a.y,`<button class="tile" data-d="${a.d}" aria-label="${PETS[a.pi][1]} som springer ${({u:"uppåt",r:"åt höger",d:"nedåt",l:"åt vänster"})[a.d]}"><span class="nose" style="rotate:${DIRS[a.d][2]}deg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 13h-6v9H8v-9H2z"/></svg></i></span><span class="face">${PETS[a.pi][0]}</span></button>`);
+  a.el=piece(a.x,a.y,`<button class="tile" data-d="${a.d}" aria-label="${PETS[a.pi][1]} som springer ${({u:"uppåt",r:"åt höger",d:"nedåt",l:"åt vänster"})[a.d]}"><span class="nose" style="rotate:${DIRS[a.d][2]}deg"><i></i></span><span class="face">${PETS[a.pi][0]}</span></button>`);
   a.el.querySelector("button").addEventListener("click",()=>tap(a))}
 }
 function drawHearts(){$("hearts").textContent="♥".repeat(hearts)+"♡".repeat(3-hearts)}
